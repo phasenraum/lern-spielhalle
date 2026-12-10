@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- §1 Kopf · Lern-Spielhalle · Stand 10.12.2026 · Bereiche, Spielecke und Spielstände auf iPad, Laptop und Tafel -->
+<!-- §1 Kopf · Lern-Spielhalle · Stand 11.12.2026 · Bereiche, Spielecke und Spielstände auf iPad, Laptop und Tafel -->
 <html lang="de">
 <head>
 <meta charset="utf-8">
@@ -28,7 +28,7 @@
 §5.5 Anmeldung · Eingang und Namenswahl
 §5.6 Halle · Türen, Spielecke und Ladeerfolg
 §5.7 Datei sichern · Download, Teilen und Kopieren
-§5.8 Gerät leeren · Rückfrage und Abschluss
+§5.8 Abmelden · Rückfrage und Abschluss
 §5.9 Datei laden · Prüfung, Vorschau und Übernahme
 §5.10 Lehrkraft · Tabelle, Sortierung und Spielzeilen
 §5.10.1 Dateien für die Auswertung · Import und Export
@@ -175,12 +175,13 @@ dialog::backdrop{background:#102e32ad}
 .schritt,.bildzeile{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:start}
 .bildzeile{align-items:center}
 .schrittbild{width:110px;aspect-ratio:1;color:var(--petrol);font-size:32px}
-.schritt h3{font-size:clamp(22px,2.6vw,29px)}
 .schritt .stapel{gap:10px}
+#sichern-weitere,#laden-weitere{border-top:1px solid var(--linie)}
+#sichern-weitere>.stapel,#laden-weitere>.stapel{padding:4px 6px 8px}
 .sicherbestaetigt{grid-column:1/-1;padding:4px 12px;border-radius:12px;background:#dff1e6}
 .dateitext{width:100%;min-height:76px;padding:10px;border:2px solid #98ada3;border-radius:9px;
   background:white;font:inherit;font-size:22px;line-height:1.3;resize:vertical;user-select:text}
-#uebernehmen,#zum-upload,.pruefmeldung{font-size:22px}
+#uebernehmen,.pruefmeldung{font-size:22px}
 .dateiwahl{position:relative;overflow:hidden;width:fit-content}
 .dateiwahl input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .dateititel{overflow-wrap:anywhere;font-weight:700}
@@ -310,16 +311,16 @@ button,.aktion,.dateiwahl,a.tuer{transition:transform 100ms ease-out}
         <textarea id="klassentext" class="dateitext" rows="3" spellcheck="false"></textarea>
         <button id="text-auswerten">Text auswerten</button></details>
     </div>
-    <div class="zeile"><button id="csv" disabled>Als Tabelle speichern</button><span id="dateizahl" role="status">Noch keine Dateien.</span></div>
+    <div class="zeile"><button id="csv" disabled>Als Tabelle sichern</button><span id="dateizahl" role="status">Noch keine Dateien.</span></div>
     <div class="tabellenfenster" tabindex="0" role="region" aria-label="Auswertung nach Datei">
       <table class="lehrtabelle"><thead><tr id="spalten"></tr></thead><tbody id="dateizeilen"></tbody></table>
     </div>
     <section class="stapel"><h2>Auftragslinks der Fächer</h2><nav id="fachlinks" class="zeile" aria-label="Fachseiten für die Lehrkraft"></nav>
       <p>Am Ende der Stunde sichert jedes Kind seine Textdatei und lädt sie in den eigenen IServ-Ordner hoch.
-        Erst danach leert es das Leihgerät. Beim nächsten Mal lädt es die Datei aus IServ herunter und prüft beim Einlesen Name, Nummer und Sterne.</p></section>
+        Danach meldet es sich auf dem Leihgerät ab. Beim nächsten Mal lädt es die Datei aus IServ herunter und prüft beim Einlesen Name, Nummer und Sterne.</p></section>
   </section>
 </main>
-<footer>Stand 10.12.2026</footer>
+<footer>Stand 11.12.2026</footer>
 <!-- §3.2 Spielstand -->
 <dialog id="dialog" aria-labelledby="dialogtitel">
   <div class="dialogkopf"><span id="sicherungstasche" class="bild dialogmotiv" data-bild="sichern" aria-hidden="true" hidden>
@@ -334,50 +335,51 @@ button,.aktion,.dateiwahl,a.tuer{transition:transform 100ms ease-out}
     <section id="sicherungsweg" class="stapel" hidden>
       <section id="schritt-1" class="schritt">
         <div class="bild schrittbild" data-bild="schritt-datei" aria-hidden="true"><span class="ersatz">↓</span></div>
-        <div class="stapel"><h3 tabindex="-1">1 Datei sichern</h3><p id="exportauftrag">Speichere deine Textdatei auf dem Gerät.</p>
-          <div class="zeile"><button id="download" class="stark">Datei speichern</button>
-            <button id="teilen" hidden>Teilen oder in „Dateien“ sichern</button></div>
-          <label for="sicherungstext">Dein Spielstandtext</label>
-          <textarea id="sicherungstext" class="dateitext" rows="4" readonly spellcheck="false"></textarea>
-          <p id="kopiername" class="dateititel" tabindex="-1" hidden></p>
-          <div class="zeile"><button id="kopieren">Text kopieren</button><button id="manuell" class="stark" hidden>Textdatei ist gespeichert</button>
-            <button id="export-zurueck" hidden>Andere Sicherungsart wählen</button></div>
+        <div class="stapel"><p id="exportauftrag"></p>
+          <div class="zeile"><button id="sichern-haupt" class="stark">Datei sichern</button></div>
           <p id="exportmeldung" class="meldung" role="status"></p>
+          <details id="sichern-weitere"><summary>Weitere Möglichkeiten</summary>
+            <div class="stapel">
+              <div id="nebenwege" class="zeile" hidden><button id="download" hidden>Direkt herunterladen</button>
+                <button id="teilen" hidden>Teilen</button></div>
+              <label for="sicherungstext">Dein Spielstandtext</label>
+              <textarea id="sicherungstext" class="dateitext" rows="4" readonly spellcheck="false"></textarea>
+              <p id="kopiername" class="dateititel" tabindex="-1" hidden></p>
+              <div class="zeile"><button id="kopieren">Text kopieren</button><button id="manuell" class="stark" hidden>Textdatei ist gesichert</button>
+                <button id="export-zurueck" hidden>Zurück</button></div>
+            </div>
+          </details>
         </div>
       </section>
       <section id="schritt-2" class="schritt" hidden>
-        <div class="bild schrittbild" data-bild="schritt-iserv" aria-hidden="true"><span class="ersatz">↑</span></div>
-        <div class="stapel"><h3 tabindex="-1">2 In IServ hochladen</h3>
-          <p>Lade die Datei in IServ in deinen eigenen Ordner hoch.</p>
-          <p id="dateierkennung"></p><p id="dateiname" class="dateititel"></p>
-          <div class="zeile"><button id="hochgeladen" class="stark">Meine Datei liegt in IServ</button>
-            <button id="erneut-sichern">Datei erneut sichern</button></div>
-        </div>
-      </section>
-      <section id="schritt-3" class="schritt" hidden>
         <div class="sicherbestaetigt"><span class="bild siegelbild" data-bild="sicherungssiegel" aria-hidden="true"><span class="ersatz">✓</span></span>
-          <div><strong>Spielstand gesichert</strong><p>Du hast deine Datei in IServ bestätigt.</p></div></div>
-        <div class="bild schrittbild" data-bild="schritt-geraet" aria-hidden="true"><span class="ersatz">○</span></div>
-        <div class="stapel"><h3 tabindex="-1">3 Gerät leeren</h3><p>Auf einem Leih-iPad: Leere das Gerät, wenn deine Datei sicher in IServ liegt.</p>
-          <div class="zeile"><button id="leeren" class="stark">Gerät leeren</button>
-          <button id="zum-upload">Zurück zu Schritt 2</button></div>
+          <div><strong id="gesichert-titel" tabindex="-1">Spielstand gesichert</strong><p id="dateierkennung"></p></div></div>
+        <div class="bild schrittbild" data-bild="schritt-iserv" aria-hidden="true"><span class="ersatz">↑</span></div>
+        <div class="stapel"><p>Lade diese Datei in deinen IServ-Ordner hoch:</p>
+          <p id="dateiname" class="dateititel"></p>
+          <p>Gibst du das Gerät zurück? Dann tippe nach dem Hochladen auf „Abmelden“.</p>
+          <div class="zeile"><button data-zu class="stark">Fertig</button><button id="leeren" class="stark">Abmelden</button>
+            <button id="erneut-sichern">Noch einmal sichern</button></div>
         </div>
       </section>
     </section>
     <section id="leerrueckfrage" class="stapel" hidden>
       <div class="bildzeile"><span class="bild schrittbild" data-bild="leeren" aria-hidden="true"><span class="ersatz">○</span></span>
         <p id="leerfrage"></p></div>
-      <div class="zeile"><button id="leer-nein">Zurück</button><button id="leer-ja" class="stark">Ja, Gerät leeren</button></div>
+      <div class="zeile"><button id="leer-nein">Zurück</button><button id="leer-ja" class="stark">Ja, abmelden</button></div>
     </section>
     <section id="ladeweg" class="stapel" hidden>
       <div class="bildzeile"><span class="bild schrittbild" data-bild="laden" aria-hidden="true"><span class="ersatz">↑</span></span>
-        <div class="stapel"><p>Hole deine Datei aus deinem IServ-Ordner. Wähle sie hier aus.</p>
+        <div class="stapel"><p>Wähle deine Spielstanddatei aus IServ oder vom Gerät.</p>
           <label class="dateiwahl">Datei wählen<input id="dateiwahl" type="file" accept=".txt,text/plain" aria-describedby="lademeldung"></label>
         </div></div>
-      <label for="eingabetext">Oder füge hier deinen ganzen Spielstandtext ein.</label>
-      <textarea id="eingabetext" class="dateitext" rows="3" spellcheck="false" autocapitalize="off" aria-describedby="lademeldung"></textarea>
-      <div class="zeile"><button id="text-pruefen">Text prüfen</button><button data-zu>Abbrechen</button></div>
       <p id="lademeldung" class="meldung warnung pruefmeldung" role="status"></p>
+      <details id="laden-weitere"><summary>Weitere Möglichkeiten</summary>
+        <div class="stapel"><label for="eingabetext">Füge hier deinen ganzen Spielstandtext ein.</label>
+          <textarea id="eingabetext" class="dateitext" rows="3" spellcheck="false" autocapitalize="off" aria-describedby="lademeldung"></textarea>
+          <div class="zeile"><button id="text-pruefen">Text prüfen</button></div></div>
+      </details>
+      <div class="zeile"><button data-zu>Abbrechen</button></div>
     </section>
     <section id="vorschau" class="stapel" hidden>
       <div class="bildzeile"><span class="bild schrittbild" data-bild="laden" aria-hidden="true"><span class="ersatz">✓</span></span>
@@ -423,9 +425,9 @@ const FEHLER = {
   groesse:['Die Datei ist zu groß.','Wähle eine Sicherung mit höchstens 12 000 Zeichen.'],
   lesen:['Die Datei lässt sich nicht öffnen.','Wähle sie noch einmal oder füge den Text ein.'],
   kopieren:['Der Text wurde noch nicht kopiert.','Kopiere den markierten Text in eine Textdatei.'],
-  abbrechen:['Teilen abgebrochen.','Wähle eine andere Sicherungsart.'],
+  abbrechen:['Sichern abgebrochen.','Tippe noch einmal auf „Datei sichern“ oder öffne „Weitere Möglichkeiten“.'],
   geaendert:['Dein Spielstand hat sich geändert.','Sichere die neue Datei.'],
-  sichern:['Die Datei wurde nicht gesichert.','Wähle eine andere Sicherungsart.']
+  sichern:['Die Datei wurde nicht gesichert.','Tippe noch einmal auf „Datei sichern“ oder öffne „Weitere Möglichkeiten“.']
 };
 // §5 Logik
 // §5.1 Spielhalle
@@ -1014,22 +1016,26 @@ function uebersicht(erfolg = null, demo = false) {
   }
 }
 // §5.7 Datei sichern
-let schritt = 1, kopie = '', kannTeilen = false;
+let schritt = 1, kopie = '', kannTeilen = false, teiltZuerst = false;
 function sicherungVorschau() {
   const o = SH.zustand(), sterne = SH.gesamt(o);
   return {text:SH.alsText(transportstand(o)),name:dateiname(o),sterne};
 }
 function sicherungsseite(n) {
   schritt = n;
-  for (let i=1; i<=3; i++) el('schritt-'+i).hidden = i !== n;
+  for (let i=1; i<=2; i++) el('schritt-'+i).hidden = i !== n;
   dialogseite('sicherungsweg','Spielstand sichern');
-  el('schritt-'+n).querySelector('h3').focus();
+  if (n === 2) el('gesichert-titel').focus();
 }
+// Der Hauptknopf teilt nur auf iPad und iPhone. Auf anderen Geräten lädt er herunter, Teilen bleibt dort ein Nebenweg.
 function sicherungsart(manuell = false) {
-  el('download').hidden = el('kopieren').hidden = manuell;
-  el('teilen').hidden = manuell || !kannTeilen;
+  el('sichern-haupt').hidden = el('kopieren').hidden = manuell;
+  el('download').hidden = manuell || !teiltZuerst;
+  el('teilen').hidden = manuell || !kannTeilen || teiltZuerst;
+  el('nebenwege').hidden = el('download').hidden && el('teilen').hidden;
   for (const id of ['kopiername','export-zurueck','manuell']) el(id).hidden = !manuell;
-  el('exportauftrag').textContent = manuell ? 'Speichere den Text als Textdatei mit diesem Namen.' : 'Speichere deine Textdatei auf dem Gerät.';
+  el('exportauftrag').textContent = manuell ? 'Sichere den Text als Textdatei mit diesem Namen.'
+    : teiltZuerst ? 'Tippe auf „Datei sichern“ und dann auf „In Dateien sichern“.' : 'Sichere deine Datei auf dem Gerät.';
   el('exportmeldung').textContent = '';
 }
 function sichernDialog(neu = false) {
@@ -1041,6 +1047,8 @@ function sichernDialog(neu = false) {
   try {
     kannTeilen = !!(navigator.share && navigator.canShare?.({files:[new File([text],name,{type:'text/plain'})]}));
   } catch { kannTeilen = false; }
+  teiltZuerst = kannTeilen && /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent || '') && navigator.maxTouchPoints > 1;
+  el('sichern-weitere').open = false;
   sicherungsart();
   sicherungsseite(schritt);
 }
@@ -1065,10 +1073,10 @@ function dateiSpeichern(sicherung, typ = 'text/plain') {
 }
 function exportSperre(aktiv) {
   exportLaeuft = aktiv;
-  for (const id of ['download','teilen','kopieren','manuell','export-zurueck','schliessen']) el(id).disabled = aktiv;
+  for (const id of ['sichern-haupt','download','teilen','kopieren','manuell','export-zurueck','schliessen']) el(id).disabled = aktiv;
 }
-async function exportieren(art) {
-  if (exportLaeuft || !el('dialog').open || el('sicherungsweg').hidden || schritt !== 1 || el(art).hidden) return;
+async function exportieren(art, knopf = art) {
+  if (exportLaeuft || !el('dialog').open || el('sicherungsweg').hidden || schritt !== 1 || el(knopf).hidden) return;
   const status = el('exportmeldung');
   if (!passtInDatei(transportstand(SH.zustand()))) { meldungZeigen(status,rueckmeldung('exportumfang')); return; }
   status.textContent = '';
@@ -1080,7 +1088,7 @@ async function exportieren(art) {
     sicherungsart(true);
     try {
       await navigator.clipboard.writeText(el('sicherungstext').value);
-      status.textContent = 'Text kopiert. Füge ihn in die Textdatei ein.';
+      status.textContent = 'Text kopiert. Füge ihn in eine Textdatei ein.';
       el('kopiername').focus();
     } catch {
       meldungZeigen(status,rueckmeldung('kopieren'));
@@ -1113,7 +1121,7 @@ async function exportieren(art) {
     speicherhinweis();
   }
 }
-// §5.8 Gerät leeren
+// §5.8 Abmelden
 function aktuelleKopie() {
   return kopie !== '' && kopie === SH.alsText();
 }
@@ -1126,24 +1134,22 @@ function kopiePruefen() {
   neuSichern();
   return false;
 }
-function hochgeladen() {
-  if (schritt === 2 && !el('sicherungsweg').hidden && kopiePruefen()) sicherungsseite(3);
-}
 function leerfrage() {
-  if (schritt !== 3 || el('sicherungsweg').hidden || !kopiePruefen()) return;
+  if (schritt !== 2 || el('sicherungsweg').hidden || !kopiePruefen()) return;
   const o = SH.zustand();
-  el('leerfrage').textContent = 'Du entfernst ' + SH.spielername(o) + ' mit ' + mitSternen(SH.gesamt(o)) + ' von diesem Gerät. Deine Datei in IServ bleibt erhalten.';
-  dialogseite('leerrueckfrage','Dieses Gerät wirklich leeren?');
+  el('leerfrage').textContent = 'Liegt deine Datei in IServ? Du meldest dich als ' + SH.spielername(o) + ' mit ' + mitSternen(SH.gesamt(o)) +
+    ' von diesem Gerät ab. Deine Sterne sind dann nur noch in deiner Datei.';
+  dialogseite('leerrueckfrage','Wirklich abmelden?');
 }
 function geraetLeeren() {
-  if (!el('dialog').open || el('leerrueckfrage').hidden || schritt !== 3 || !kopiePruefen()) return;
+  if (!el('dialog').open || el('leerrueckfrage').hidden || schritt !== 2 || !kopiePruefen()) return;
   SH.leeren();
   kopie = '';
   schritt = 1;
   schliessen();
   eingang();
-  el('nachricht').textContent = SH.speicherbar() ? 'Das Gerät ist leer. Du kannst es jetzt weitergeben.'
-    : 'Der Gerätespeicher ist gesperrt. Öffne die Seite erneut und prüfe, ob das Gerät leer ist.';
+  el('nachricht').textContent = SH.speicherbar() ? 'Du bist abgemeldet. Du kannst das Gerät jetzt weitergeben.'
+    : 'Der Gerätespeicher ist gesperrt. Öffne die Seite erneut und prüfe, ob du abgemeldet bist.';
   el('nachricht').focus();
 }
 // §5.9 Datei laden
@@ -1155,7 +1161,8 @@ function ladeDialog() {
   el('eingabetext').value = '';
   el('lademeldung').textContent = '';
   markiereLadefeld();
-  dialogseite('ladeweg','Meinen Spielstand laden');
+  el('laden-weitere').open = false;
+  dialogseite('ladeweg','Spielstand laden');
 }
 function vorschauZeigen(o) {
   vorschauStand = o;
@@ -1430,13 +1437,12 @@ document.addEventListener('DOMContentLoaded',() => {
   klick('name-annehmen',neuerName);
   klick('sichern',() => sichernDialog());
   klick('laden-halle',ladeDialog);
+  klick('sichern-haupt',() => exportieren(teiltZuerst ? 'teilen' : 'download','sichern-haupt'));
   for (const id of ['download','teilen','kopieren','manuell']) klick(id,() => exportieren(id));
   klick('export-zurueck',() => sichernDialog(true));
   klick('erneut-sichern',() => sichernDialog(true));
-  klick('hochgeladen',hochgeladen);
-  klick('zum-upload',() => sicherungsseite(2));
   klick('leeren',leerfrage);
-  klick('leer-nein',() => sicherungsseite(3));
+  klick('leer-nein',() => sicherungsseite(2));
   klick('leer-ja',geraetLeeren);
   el('dateiwahl').addEventListener('change',dateiLesen);
   el('eingabetext').addEventListener('input',() => {
